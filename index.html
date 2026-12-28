@@ -84,20 +84,20 @@
 <body>
 
     <div id="lockScreen">
-        <div class="lock-box">
+        <form class="lock-box" onsubmit="event.preventDefault(); cekLisensi();">
             <div class="lock-icon">M</div>
             <h2>Aktivasi May Finance</h2>
             <p>Masukkan <b>Kode Lisensi</b> yang kamu terima setelah pembelian untuk membuka akses aplikasi selamanya.</p>
-            <input type="text" id="licenseInput" placeholder="CONTOH: MAY-101" autocomplete="off">
-            <button onclick="cekLisensi()">Aktifkan Sekarang</button>
+            <input type="text" id="licenseInput" placeholder="CONTOH: MAY-101" autocomplete="off" required>
+            <button type="submit">Aktifkan Sekarang</button>
             <div class="lock-err" id="lockErr">Kode lisensi tidak valid. Hubungi admin May Finance.</div>
             <div class="lock-note">Lisensi Penggunaan Pribadi (1 Kode = 1 Perangkat). Dilarang menyebarluaskan kode akses tanpa izin.</div>
-        </div>
+        </form>
     </div>
 
     <div class="install-banner" id="installBanner">
         <span>Pasang di layar HP: klik menu browser lalu pilih <b>Instal Aplikasi / Add to Home Screen</b>.</span>
-        <button onclick="document.getElementById('installBanner').style.display='none'" style="padding:4px 8px; font-size:0.75rem;">Tutup</button>
+        <button type="button" onclick="document.getElementById('installBanner').style.display='none'" style="padding:4px 8px; font-size:0.75rem;">Tutup</button>
     </div>
 
     <header>
@@ -105,14 +105,14 @@
             <h1 id="appTitle">May Finance</h1>
             <p class="sub" id="appSub">Aplikasi Keuangan & Kontrol Budget Harian</p>
         </div>
-        <button class="theme-btn" id="themeToggle" onclick="toggleTheme()">Mode Terang</button>
+        <button type="button" class="theme-btn" id="themeToggle" onclick="toggleTheme()">Mode Terang</button>
     </header>
 
     <div class="grid">
         <div class="card full">
             <div class="target-row">
                 <div class="label">Sisa Saldo Operasional & Harian</div>
-                <button class="edit-link" onclick="ubahTarget()">Atur Target Budget</button>
+                <button type="button" class="edit-link" onclick="ubahTarget()">Atur Target Budget</button>
             </div>
             <div class="val" id="sisaSaldo">Rp 0</div>
             <div class="progress-bg"><div class="progress-bar" id="budgetBar" style="width: 100%"></div></div>
@@ -154,4 +154,3 @@
             <div class="row-2">
                 <select id="tipe" required>
                     <option value="keluar">Pengeluaran (-)</option>
-                    <option value="masuk">Pemasukan (+)</option>
