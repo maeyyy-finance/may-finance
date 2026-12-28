@@ -1,299 +1,142 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="May Finance">
-    <meta name="theme-color" content="#0f172a" id="metaThemeColor">
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icon.png">
-    <link rel="icon" type="image/png" href="icon.png">
-    <title>May Finance - Aplikasi Keuangan</title>
-    <style>
-        :root { --bg: #0f172a; --card: #1e293b; --input-bg: #0f172a; --text: #f8fafc; --muted: #94a3b8; --accent: #10b981; --danger: #ef4444; --warning: #f59e0b; --info: #3b82f6; --border: #334155; }
-        body.light-mode { --bg: #f1f5f9; --card: #ffffff; --input-bg: #f8fafc; --text: #0f172a; --muted: #64748b; --accent: #059669; --danger: #dc2626; --warning: #d97706; --info: #2563eb; --border: #cbd5e1; }
-        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; max-width: 640px; margin-inline: auto; padding-bottom: 40px; transition: background 0.25s, color 0.25s; }
-        #lockScreen { position: fixed; inset: 0; background: #0f172a; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; text-align: center; }
-        .lock-box { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 24px; width: 100%; max-width: 380px; }
-        .lock-icon { width: 56px; height: 56px; background: rgba(16, 185, 129, 0.15); color: #10b981; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; margin: 0 auto 14px auto; }
-        .lock-box h2 { margin: 0 0 6px 0; font-size: 1.3rem; color: #f8fafc; }
-        .lock-box p { margin: 0 0 18px 0; font-size: 0.84rem; color: #94a3b8; line-height: 1.4; }
-        .lock-box input { width: 100%; text-align: center; letter-spacing: 2px; font-weight: 700; text-transform: uppercase; margin-bottom: 12px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; }
-        .lock-box button { width: 100%; background: #10b981; color: #064e3b; font-weight: 700; border: none; cursor: pointer; }
-        .lock-err { color: #ef4444; font-size: 0.8rem; margin-top: 10px; display: none; }
-        .lock-note { font-size: 0.72rem; color: #64748b; margin-top: 16px; }
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-top: env(safe-area-inset-top); gap: 8px; }
-        h1 { font-size: 1.35rem; margin: 0; }
-        p.sub { color: var(--muted); font-size: 0.82rem; margin: 2px 0 0 0; }
-        .theme-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 99px; font-size: 0.76rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
-        .install-banner { background: var(--card); border: 1px dashed var(--accent); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.8rem; color: var(--text); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-        .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-        .card.full { grid-column: span 2; }
-        .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
-        .val { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
-        .green { color: var(--accent); }
-        .red { color: var(--danger); }
-        .yellow { color: var(--warning); }
-        .blue { color: var(--info); }
-        .progress-bg { background: var(--input-bg); height: 8px; border-radius: 99px; overflow: hidden; margin-top: 8px; border: 1px solid var(--border); }
-        .progress-bar { height: 100%; background: var(--accent); transition: width 0.3s; }
-        .target-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-        .edit-link { color: var(--info); font-size: 0.75rem; cursor: pointer; text-decoration: underline; background: none; border: none; padding: 0; font-weight: 600; }
-        form { display: flex; flex-direction: column; gap: 10px; }
-        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        input, select, button { padding: 11px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 0.92rem; }
-        input:focus, select:focus { outline: none; border-color: var(--accent); }
-        button.primary { background: var(--accent); color: #ffffff; font-weight: 700; border: none; cursor: pointer; }
-        button.primary:active { opacity: 0.9; }
-        .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
-        button.secondary { background: var(--card); border: 1px solid var(--border); color: var(--text); font-size: 0.82rem; font-weight: 600; cursor: pointer; }
-        button.reset { background: transparent; border: 1px solid var(--danger); color: var(--danger); font-size: 0.8rem; padding: 9px; margin-top: 12px; width: 100%; cursor: pointer; }
-        .history { margin-top: 20px; }
-        .item { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); }
-        .item-info { display: flex; flex-direction: column; gap: 2px; }
-        .item-title { font-weight: 600; font-size: 0.92rem; }
-        .item-meta { font-size: 0.74rem; color: var(--muted); }
-        .del-btn { background: none; border: none; color: var(--muted); font-size: 0.85rem; cursor: pointer; padding: 4px 8px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="May Finance">
+<meta name="theme-color" content="#0f172a" id="metaTheme">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<title>May Finance</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--inp:#0f172a;--txt:#f8fafc;--mut:#94a3b8;--acc:#10b981;--red:#ef4444;--yel:#f59e0b;--blu:#3b82f6;--bdr:#334155}
+body.light{--bg:#f1f5f9;--card:#fff;--inp:#f8fafc;--txt:#0f172a;--mut:#64748b;--acc:#059669;--red:#dc2626;--yel:#d97706;--blu:#2563eb;--bdr:#cbd5e1}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--txt);margin:0;padding:16px;max-width:600px;margin-inline:auto;padding-bottom:40px}
+#lock{position:fixed;inset:0;background:#0f172a;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+.lbox{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:24px;width:100%;max-width:360px}
+.licon{width:52px;height:52px;background:rgba(16,185,129,.15);color:#10b981;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;margin:0 auto 12px}
+.lbox h2{margin:0 0 6px;font-size:1.25rem;color:#f8fafc}.lbox p{margin:0 0 16px;font-size:.84rem;color:#94a3b8}
+.lbox input{width:100%;text-align:center;letter-spacing:2px;font-weight:700;text-transform:uppercase;margin-bottom:12px;background:#0f172a;color:#f8fafc;border:1px solid #334155}
+.lbox button{width:100%;background:#10b981;color:#064e3b;font-weight:700;border:none;cursor:pointer}
+.lerr{color:#ef4444;font-size:.8rem;margin-top:10px;display:none}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+h1{font-size:1.35rem;margin:0}p.sub{color:var(--mut);font-size:.82rem;margin:2px 0 0}
+.tbtn{background:var(--card);border:1px solid var(--bdr);color:var(--txt);padding:6px 12px;border-radius:99px;font-size:.76rem;font-weight:600;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:14px}
+.full{grid-column:span 2}.lbl{font-size:.72rem;color:var(--mut);text-transform:uppercase;font-weight:600}
+.val{font-size:1.25rem;font-weight:700;margin-top:4px}.g{color:var(--acc)}.r{color:var(--red)}.y{color:var(--yel)}.b{color:var(--blu)}
+.pbg{background:var(--inp);height:8px;border-radius:99px;overflow:hidden;margin-top:8px;border:1px solid var(--bdr)}
+.pbar{height:100%;background:var(--acc);transition:width .3s}
+.trow{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.elink{color:var(--blu);font-size:.75rem;cursor:pointer;text-decoration:underline;background:none;border:none;padding:0;font-weight:600}
+form{display:flex;flex-direction:column;gap:10px}.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,select,button{padding:11px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--inp);color:var(--txt);font-size:.92rem}
+button.pri{background:var(--acc);color:#fff;font-weight:700;border:none;cursor:pointer}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+button.sec{background:var(--card);border:1px solid var(--bdr);color:var(--txt);font-size:.82rem;font-weight:600;cursor:pointer}
+button.rst{background:transparent;border:1px solid var(--red);color:var(--red);font-size:.8rem;padding:9px;margin-top:12px;width:100%;cursor:pointer}
+.item{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--bdr)}
+.meta{font-size:.74rem;color:var(--mut)}.del{background:none;border:none;color:var(--mut);cursor:pointer;padding:4px 8px}
+</style>
 </head>
 <body>
-    <div id="lockScreen">
-        <div class="lock-box">
-            <div class="lock-icon">M</div>
-            <h2>Aktivasi May Finance</h2>
-            <p>Masukkan <b>Kode Lisensi</b> yang kamu terima setelah pembelian untuk membuka akses aplikasi selamanya.</p>
-            <input type="text" id="licenseInput" placeholder="CONTOH: MAY-101" autocomplete="off">
-            <button type="button" id="btnActivate">Aktifkan Sekarang</button>
-            <div class="lock-err" id="lockErr">Kode lisensi tidak valid. Hubungi admin May Finance.</div>
-            <div class="lock-note">Lisensi Penggunaan Pribadi (1 Kode = 1 Perangkat). Dilarang menyebarluaskan kode akses tanpa izin.</div>
-        </div>
-    </div>
-    <div class="install-banner" id="installBanner">
-        <span>Pasang di layar HP: klik menu browser lalu pilih <b>Instal Aplikasi / Add to Home Screen</b>.</span>
-        <button type="button" id="btnCloseBanner" style="padding:4px 8px; font-size:0.75rem;">Tutup</button>
-    </div>
-    <header>
-        <div>
-            <h1 id="appTitle">May Finance</h1>
-            <p class="sub" id="appSub">Aplikasi Keuangan & Kontrol Budget Harian</p>
-        </div>
-        <button type="button" class="theme-btn" id="themeToggle">Mode Terang</button>
-    </header>
-    <div class="grid">
-        <div class="card full">
-            <div class="target-row">
-                <div class="label">Sisa Saldo Operasional & Harian</div>
-                <button type="button" class="edit-link" id="btnEditTarget">Atur Target Budget</button>
-            </div>
-            <div class="val" id="sisaSaldo">Rp 0</div>
-            <div class="progress-bg"><div class="progress-bar" id="budgetBar" style="width: 100%"></div></div>
-            <div class="item-meta" style="margin-top:6px" id="dailyAllowance">Batas aman harian: Rp 0 / hari</div>
-        </div>
-        <div class="card">
-            <div class="label">Tabungan & Investasi</div>
-            <div class="val green" id="totalInvest">Rp 0</div>
-        </div>
-        <div class="card">
-            <div class="label">Total Pengeluaran</div>
-            <div class="val red" id="totalKeluar">Rp 0</div>
-        </div>
-        <div class="card">
-            <div class="label" id="labelPos1">Pos Konsumsi</div>
-            <div class="val yellow" id="posMakan">Rp 0</div>
-        </div>
-        <div class="card">
-            <div class="label" id="labelPos2">Pos Operasional</div>
-            <div class="val blue" id="posOps">Rp 0</div>
-        </div>
-        <div class="card full">
-            <div class="target-row">
-                <div class="label">Progress Target Dana Darurat / Aset</div>
-                <span class="item-meta" id="targetGoalText">0% dari Rp 5.000.000</span>
-            </div>
-            <div class="progress-bg"><div class="progress-bar" id="goalBar" style="width: 0%; background: var(--info);"></div></div>
-        </div>
-    </div>
-    <div class="card">
-        <div class="label" style="margin-bottom:10px">Catat Transaksi Baru</div>
-        <form id="txForm">
-            <div class="row-2">
-                <select id="tipe" required>
-                    <option value="keluar">Pengeluaran (-)</option>
-                    <option value="masuk">Pemasukan (+)</option>
-                    <option value="invest">Setor Tabungan / Investasi</option>
-                </select>
-                <select id="kategori" required>
-                    <option value="Konsumsi">Konsumsi / Belanja</option>
-                    <option value="Operasional">Operasional / Tagihan</option>
-                    <option value="Gaji / Utama">Pemasukan Utama</option>
-                    <option value="Bisnis / Tambahan">Bisnis / Tambahan</option>
-                    <option value="Investasi">Tabungan / Investasi</option>
-                </select>
-            </div>
-            <input type="text" id="ket" placeholder="Keterangan transaksi (misal: Belanja harian, Gaji)" required>
-            <input type="number" id="nominal" placeholder="Nominal Rp (contoh: 25000)" min="100" required>
-            <button type="submit" class="primary">Simpan Transaksi</button>
-        </form>
-    </div>
-    <div class="actions">
-        <button type="button" class="secondary" id="btnExport">Download Laporan (CSV)</button>
-        <button type="button" class="secondary" id="btnEditName">Ubah Nama Aplikasi</button>
-    </div>
-    <div class="history">
-        <div class="label">Riwayat Transaksi</div>
-        <div id="txList"></div>
-    </div>
-    <button type="button" class="reset" id="btnReset">Reset Data Bulan Baru</button>
+<div id="lock">
+<div class="lbox">
+<div class="licon">M</div>
+<h2>Aktivasi May Finance</h2>
+<p>Masukkan <b>Kode Lisensi</b> yang kamu terima setelah pembelian untuk membuka akses aplikasi selamanya.</p>
+<input type="text" id="kInp" placeholder="CONTOH: MAY-101" autocomplete="off">
+<button type="button" onclick="bukaApp()">Aktifkan Sekarang</button>
+<div class="lerr" id="kErr">Kode lisensi tidak valid. Hubungi admin May Finance.</div>
+<div class="meta" style="margin-top:14px">Lisensi Pribadi (1 Kode = 1 Perangkat). Dilarang menyebarkan kode akses tanpa izin.</div>
+</div>
+</div>
+<header>
+<div><h1 id="tApp">May Finance</h1><p class="sub" id="sApp">Aplikasi Keuangan & Kontrol Budget Harian</p></div>
+<button type="button" class="tbtn" onclick="gantiTema()" id="bTema">Mode Terang</button>
+</header>
+<div class="grid">
+<div class="card full">
+<div class="trow"><span class="lbl">Sisa Saldo Harian</span><button type="button" class="elink" onclick="aturTarget()">Atur Target</button></div>
+<div class="val" id="vSisa">Rp 0</div>
+<div class="pbg"><div class="pbar" id="bBar" style="width:100%"></div></div>
+<div class="meta" style="margin-top:6px" id="vHari">Batas aman: Rp 0 / hari</div>
+</div>
+<div class="card"><div class="lbl">Tabungan & Investasi</div><div class="val g" id="vInv">Rp 0</div></div>
+<div class="card"><div class="lbl">Total Pengeluaran</div><div class="val r" id="vKel">Rp 0</div></div>
+<div class="card"><div class="lbl" id="lP1">Pos Konsumsi</div><div class="val y" id="vMak">Rp 0</div></div>
+<div class="card"><div class="lbl" id="lP2">Pos Operasional</div><div class="val b" id="vOps">Rp 0</div></div>
+<div class="card full">
+<div class="trow"><span class="lbl">Target Dana Darurat</span><span class="meta" id="vGoal">0% dari Rp 5.000.000</span></div>
+<div class="pbg"><div class="pbar" id="gBar" style="width:0%;background:var(--blu)"></div></div>
+</div>
+</div>
+<div class="card">
+<div class="lbl" style="margin-bottom:10px">Catat Transaksi Baru</div>
+<form id="fTx" onsubmit="simpanTx(event)">
+<div class="r2">
+<select id="tipe"><option value="keluar">Pengeluaran (-)</option><option value="masuk">Pemasukan (+)</option><option value="invest">Tabungan / Investasi</option></select>
+<select id="kat"><option value="Konsumsi">Konsumsi / Belanja</option><option value="Operasional">Operasional / Tagihan</option><option value="Utama">Pemasukan Utama</option><option value="Tambahan">Bisnis / Tambahan</option><option value="Investasi">Tabungan / Investasi</option></select>
+</div>
+<input type="text" id="ket" placeholder="Keterangan (misal: Makan siang, Gaji)" required>
+<input type="number" id="nom" placeholder="Nominal Rp (contoh: 25000)" min="100" required>
+<button type="submit" class="pri">Simpan Transaksi</button>
+</form>
+</div>
+<div class="act">
+<button type="button" class="sec" onclick="unduhCSV()">Download Excel (CSV)</button>
+<button type="button" class="sec" onclick="ubahNama()">Ubah Nama Aplikasi</button>
+</div>
+<div style="margin-top:20px"><div class="lbl">Riwayat Transaksi</div><div id="listTx"></div></div>
+<button type="button" class="rst" onclick="resetBulan()">Reset Data Bulan Baru</button>
 <script>
-    var VALID_CODES = ["MAY-VIP01", "MAY-VIP02", "MAY-VIP03", "MAY-101", "MAY-102", "MAY-103", "MAY-104", "MAY-105", "MAY-106", "MAY-107"];
-    var LICENSE_KEY = "may_finance_activated_v1";
-    if (localStorage.getItem(LICENSE_KEY) === "true") {
-        document.getElementById("lockScreen").style.display = "none";
-    }
-    function cekLisensi() {
-        var rawInput = document.getElementById("licenseInput").value;
-        var cleanInput = rawInput.replace(/\s+/g, "").toUpperCase();
-        if (VALID_CODES.indexOf(cleanInput) !== -1) {
-            localStorage.setItem(LICENSE_KEY, "true");
-            document.getElementById("lockScreen").style.display = "none";
-        } else {
-            document.getElementById("lockErr").style.display = "block";
-        }
-    }
-    document.getElementById("btnActivate").addEventListener("click", cekLisensi);
-    document.getElementById("licenseInput").addEventListener("keypress", function(e) {
-        if (e.key === "Enter") { e.preventDefault(); cekLisensi(); }
-    });
-    document.getElementById("btnCloseBanner").addEventListener("click", function() {
-        document.getElementById("installBanner").style.display = "none";
-    });
-    if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("sw.js").catch(function() {});
-    }
-    if (window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches) {
-        document.getElementById("installBanner").style.display = "none";
-    }
-    var STORAGE_KEY = "may_finance_app_final";
-    var CONFIG_KEY = "may_finance_config_final";
-    var config = JSON.parse(localStorage.getItem(CONFIG_KEY)) || {
-        title: "May Finance",
-        sub: "Aplikasi Keuangan & Kontrol Budget Harian",
-        targetKonsumsi: 1500000,
-        targetOps: 500000,
-        targetGoal: 5000000,
-        theme: "dark"
-    };
-    var transactions = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-    function formatRp(num) { return "Rp " + num.toLocaleString("id-ID"); }
-    function applyTheme() {
-        var isLight = config.theme === "light";
-        document.body.classList.toggle("light-mode", isLight);
-        document.getElementById("themeToggle").innerText = isLight ? "Mode Gelap" : "Mode Terang";
-        document.getElementById("metaThemeColor").setAttribute("content", isLight ? "#f1f5f9" : "#0f172a");
-    }
-    document.getElementById("themeToggle").addEventListener("click", function() {
-        config.theme = config.theme === "light" ? "dark" : "light";
-        applyTheme();
-        localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
-    });
-    function render() {
-        applyTheme();
-        document.getElementById("appTitle").innerText = config.title;
-        document.getElementById("appSub").innerText = config.sub;
-        document.getElementById("labelPos1").innerText = "Konsumsi (Max " + (config.targetKonsumsi / 1000).toFixed(0) + "rb)";
-        document.getElementById("labelPos2").innerText = "Operasional (Max " + (config.targetOps / 1000).toFixed(0) + "rb)";
-        var masuk = 0, keluar = 0, invest = 0, makan = 0, ops = 0;
-        var listEl = document.getElementById("txList");
-        listEl.innerHTML = transactions.length === 0 ? "<p class='item-meta' style='text-align:center; padding:16px 0;'>Belum ada transaksi. Mulai catat pemasukan pertamamu di atas!</p>" : "";
-        transactions.slice().reverse().forEach(function(tx) {
-            if (tx.tipe === "masuk") masuk += tx.nominal;
-            if (tx.tipe === "keluar") {
-                keluar += tx.nominal;
-                if (tx.kategori === "Konsumsi") makan += tx.nominal;
-                if (tx.kategori === "Operasional") ops += tx.nominal;
-            }
-            if (tx.tipe === "invest") invest += tx.nominal;
-            var colorClass = tx.tipe === "masuk" ? "green" : (tx.tipe === "invest" ? "yellow" : "red");
-            var sign = tx.tipe === "masuk" ? "+" : "-";
-            listEl.innerHTML += "<div class='item'><div class='item-info'><span class='item-title'>" + tx.ket + "</span><span class='item-meta'>" + tx.kategori + " • " + tx.tanggal + "</span></div><div><span class='" + colorClass + "' style='font-weight:600'>" + sign + formatRp(tx.nominal) + "</span><button type='button' class='del-btn' onclick='hapus(" + tx.id + ")'>✕</button></div></div>";
-        });
-        var sisa = masuk - keluar - invest;
-        var today = new Date();
-        var lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
-        var sisaHari = Math.max(1, lastDay - today.getDate() + 1);
-        var batasHarian = Math.max(0, Math.floor(sisa / sisaHari));
-        document.getElementById("sisaSaldo").innerText = formatRp(sisa);
-        document.getElementById("totalInvest").innerText = formatRp(invest);
-        document.getElementById("totalKeluar").innerText = formatRp(keluar);
-        document.getElementById("posMakan").innerText = formatRp(makan);
-        document.getElementById("posOps").innerText = formatRp(ops);
-        document.getElementById("dailyAllowance").innerText = "Batas aman harian: " + formatRp(batasHarian) + " / hari (tersisa " + sisaHari + " hari)";
-        var danaSiapPakai = masuk - invest;
-        var pct = danaSiapPakai > 0 ? Math.max(0, Math.min(100, (sisa / danaSiapPakai) * 100)) : 0;
-        var bar = document.getElementById("budgetBar");
-        bar.style.width = pct + "%";
-        bar.style.background = pct < 25 ? "var(--danger)" : (pct < 50 ? "var(--warning)" : "var(--accent)");
-        var goalPct = config.targetGoal > 0 ? Math.min(100, Math.round((invest / config.targetGoal) * 100)) : 0;
-        document.getElementById("goalBar").style.width = goalPct + "%";
-        document.getElementById("targetGoalText").innerText = goalPct + "% dari " + formatRp(config.targetGoal);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
-        localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
-    }
-    document.getElementById("txForm").addEventListener("submit", function(e) {
-        e.preventDefault();
-        var tipe = document.getElementById("tipe").value;
-        var kategori = document.getElementById("kategori").value;
-        var ket = document.getElementById("ket").value;
-        var nominal = parseInt(document.getElementById("nominal").value);
-        transactions.push({ id: Date.now(), tipe: tipe, kategori: kategori, ket: ket, nominal: nominal, tanggal: new Date().toLocaleDateString("id-ID") });
-        document.getElementById("ket").value = "";
-        document.getElementById("nominal").value = "";
-        render();
-    });
-    function hapus(id) {
-        transactions = transactions.filter(function(t) { return t.id !== id; });
-        render();
-    }
-    document.getElementById("btnEditTarget").addEventListener("click", function() {
-        var k = prompt("Target maksimal pos Konsumsi (Rp):", config.targetKonsumsi);
-        var o = prompt("Target maksimal pos Operasional (Rp):", config.targetOps);
-        var g = prompt("Target Tabungan / Dana Darurat (Rp):", config.targetGoal);
-        if (k && !isNaN(k)) config.targetKonsumsi = parseInt(k);
-        if (o && !isNaN(o)) config.targetOps = parseInt(o);
-        if (g && !isNaN(g)) config.targetGoal = parseInt(g);
-        render();
-    });
-    document.getElementById("btnEditName").addEventListener("click", function() {
-        var t = prompt("Masukkan Nama Brand / Aplikasi:", config.title);
-        var s = prompt("Masukkan Subjudul / Tagline:", config.sub);
-        if (t) config.title = t;
-        if (s) config.sub = s;
-        render();
-    });
-    document.getElementById("btnExport").addEventListener("click", function() {
-        if (transactions.length === 0) return alert("Belum ada transaksi untuk diunduh.");
-        var csv = "Tanggal,Tipe,Kategori,Keterangan,Nominal\n";
-        transactions.forEach(function(tx) {
-            csv += '"' + tx.tanggal + '","' + tx.tipe + '","' + tx.kategori + '","' + tx.ket.replace(/"/g, '""') + '",' + tx.nominal + "\n";
-        });
-        var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement("a");
-        a.href = url;
-        a.download = "Laporan_MayFinance_" + new Date().toISOString().slice(0, 10) + ".csv";
-        a.click();
-    });
-    document.getElementById("btnReset").addEventListener("click", function() {
-        if (confirm("Mulai pencatatan bulan baru? Seluruh riwayat transaksi akan dihapus.")) {
-            transactions = [];
-            render();
-        }
-    });
-    render();
+var KODE=["MAY-VIP01","MAY-VIP02","MAY-VIP03","MAY-101","MAY-102","MAY-103","MAY-104","MAY-105","MAY-106","MAY-107"];
+if(localStorage.getItem("mf_ok")==="1")document.getElementById("lock").style.display="none";
+function bukaApp(){
+var v=document.getElementById("kInp").value.replace(/\s+/g,"").toUpperCase();
+if(KODE.indexOf(v)!==-1){localStorage.setItem("mf_ok","1");document.getElementById("lock").style.display="none"}
+else{document.getElementById("kErr").style.display="block"}
+}
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+var cfg=JSON.parse(localStorage.getItem("mf_cfg"))||{t:"May Finance",s:"Aplikasi Keuangan & Kontrol Budget Harian",tk:1500000,to:500000,tg:5000000,th:"dark"};
+var txs=JSON.parse(localStorage.getItem("mf_txs"))||new Array();
+function rp(n){return"Rp "+n.toLocaleString("id-ID")}
+function gantiTema(){cfg.th=cfg.th==="light"?"dark":"light";render()}
+function render(){
+var il=cfg.th==="light";document.body.classList.toggle("light",il);
+document.getElementById("bTema").innerText=il?"Mode Gelap":"Mode Terang";
+document.getElementById("metaTheme").setAttribute("content",il?"#f1f5f9":"#0f172a");
+document.getElementById("tApp").innerText=cfg.t;document.getElementById("sApp").innerText=cfg.s;
+document.getElementById("lP1").innerText="Konsumsi (Max "+(cfg.tk/1000).toFixed(0)+"rb)";
+document.getElementById("lP2").innerText="Operasional (Max "+(cfg.to/1000).toFixed(0)+"rb)";
+var m=0,k=0,i=0,mk=0,op=0,el=document.getElementById("listTx");
+el.innerHTML=txs.length===0?"<p class='meta' style='text-align:center;padding:16px 0'>Belum ada transaksi.</p>":"";
+txs.slice().reverse().forEach(function(x){
+if(x.tp==="masuk")m+=x.nm;if(x.tp==="keluar"){k+=x.nm;if(x.kt==="Konsumsi")mk+=x.nm;if(x.kt==="Operasional")op+=x.nm}if(x.tp==="invest")i+=x.nm;
+var c=x.tp==="masuk"?"g":(x.tp==="invest"?"y":"r"),sg=x.tp==="masuk"?"+":"-";
+el.innerHTML+="<div class='item'><div><div style='font-weight:600;font-size:.92rem'>"+x.ds+"</div><div class='meta'>"+x.kt+" • "+x.dt+"</div></div><div><span class='"+c+"' style='font-weight:600'>"+sg+rp(x.nm)+"</span><button type='button' class='del' onclick='hps("+x.id+")'>✕</button></div></div>";
+});
+var s=m-k-i,td=new Date(),ld=new Date(td.getFullYear(),td.getMonth()+1,0).getDate(),sh=Math.max(1,ld-td.getDate()+1);
+document.getElementById("vSisa").innerText=rp(s);document.getElementById("vInv").innerText=rp(i);
+document.getElementById("vKel").innerText=rp(k);document.getElementById("vMak").innerText=rp(mk);document.getElementById("vOps").innerText=rp(op);
+document.getElementById("vHari").innerText="Batas aman: "+rp(Math.max(0,Math.floor(s/sh)))+" / hari ("+sh+" hari lagi)";
+var dp=m-i,pc=dp>0?Math.max(0,Math.min(100,(s/dp)*100)):0,br=document.getElementById("bBar");
+br.style.width=pc+"%";br.style.background=pc<25?"var(--red)":(pc<50?"var(--yel)":"var(--acc)");
+var gp=cfg.tg>0?Math.min(100,Math.round((i/cfg.tg)*100)):0;
+document.getElementById("gBar").style.width=gp+"%";document.getElementById("vGoal").innerText=gp+"% dari "+rp(cfg.tg);
+localStorage.setItem("mf_txs",JSON.stringify(txs));localStorage.setItem("mf_cfg",JSON.stringify(cfg));
+}
+function simpanTx(e){e.preventDefault();txs.push({id:Date.now(),tp:document.getElementById("tipe").value,kt:document.getElementById("kat").value,ds:document.getElementById("ket").value,nm:parseInt(document.getElementById("nom").value),dt:new Date().toLocaleDateString("id-ID")});document.getElementById("ket").value="";document.getElementById("nom").value="";render()}
+function hps(id){txs=txs.filter(function(x){return x.id!==id});render()}
+function aturTarget(){var a=prompt("Target Konsumsi (Rp):",cfg.tk),b=prompt("Target Operasional (Rp):",cfg.to),c=prompt("Target Dana Darurat (Rp):",cfg.tg);if(a&&!isNaN(a))cfg.tk=parseInt(a);if(b&&!isNaN(b))cfg.to=parseInt(b);if(c&&!isNaN(c))cfg.tg=parseInt(c);render()}
+function ubahNama(){var a=prompt("Nama Aplikasi:",cfg.t),b=prompt("Subjudul:",cfg.s);if(a)cfg.t=a;if(b)cfg.s=b;render()}
+function unduhCSV(){if(!txs.length)return alert("Belum ada data.");var c="Tanggal,Tipe,Kategori,Keterangan,Nominal\n";txs.forEach(function(x){c+='"'+x.dt+'","'+x.tp+'","'+x.kt+'","'+x.ds.replace(/"/g,'""')+'",'+x.nm+"\n"});var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/csv"}));a.download="MayFinance.csv";a.click()}
+function resetBulan(){if(confirm("Hapus semua transaksi bulan ini?")){txs=new Array();render()}}
+render();
 </script>
 </body>
 </html>
