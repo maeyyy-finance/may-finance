@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="May Finance">
+    <meta name="theme-color" content="#0f172a" id="metaThemeColor">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%2310b981'/%3E%3Ctext x='256' y='330' font-size='240' font-weight='bold' font-family='sans-serif' fill='%23064e3b' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+    <title>May Finance - Aplikasi Keuangan</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --input-bg: #0f172a;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --border: #334155;
+        }
+        body.light-mode {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --input-bg: #f8fafc;
+            --text: #0f172a;
+            --muted: #64748b;
+            --accent: #059669;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --info: #2563eb;
+            --border: #cbd5e1;
+        }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; max-width: 640px; margin-inline: auto; padding-bottom: 40px; transition: background 0.25s, color 0.25s; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-top: env(safe-area-inset-top); gap: 8px; }
+        h1 { font-size: 1.35rem; margin: 0; }
+        p.sub { color: var(--muted); font-size: 0.82rem; margin: 2px 0 0 0; }
+        .theme-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 99px; font-size: 0.76rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .install-banner { background: var(--card); border: 1px dashed var(--accent); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.8rem; color: var(--text); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+        .card.full { grid-column: span 2; }
+        .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+        .val { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
+        .green { color: var(--accent); }
+        .red { color: var(--danger); }
+        .yellow { color: var(--warning); }
+        .blue { color: var(--info); }
+        .progress-bg { background: var(--input-bg); height: 8px; border-radius: 99px; overflow: hidden; margin-top: 8px; border: 1px solid var(--border); }
+        .progress-bar { height: 100%; background: var(--accent); transition: width 0.3s; }
+        .target-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+        .edit-link { color: var(--info); font-size: 0.75rem; cursor: pointer; text-decoration: underline; background: none; border: none; padding: 0; font-weight: 600; }
+        form { display: flex; flex-direction: column; gap: 10px; }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        input, select, button { padding: 11px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 0.92rem; }
+        input:focus, select:focus { outline: none; border-color: var(--accent); }
+        button.primary { background: var(--accent); color: #ffffff; font-weight: 700; border: none; cursor: pointer; }
+        button.primary:active { opacity: 0.9; }
+        .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+        button.secondary { background: var(--card); border: 1px solid var(--border); color: var(--text); font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+        button.reset { background: transparent; border: 1px solid var(--danger); color: var(--danger); font-size: 0.8rem; padding: 9px; margin-top: 12px; width: 100%; cursor: pointer; }
+        .history { margin-top: 20px; }
+        .item { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); }
+        .item-info { display: flex; flex-direction: column; gap: 2px; }
+        .item-title { font-weight: 600; font-size: 0.92rem; }
+        .item-meta { font-size: 0.74rem; color: var(--muted); }
+        .del-btn { background: none; border: none; color: var(--muted); font-size: 0.85rem; cursor: pointer; padding: 4px 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="install-banner" id="installBanner">
+        <span>Pasang di layar HP: klik menu browser lalu pilih <b>Instal Aplikasi / Add to Home Screen</b>.</span>
+        <button onclick="document.getElementById('installBanner').style.display='none'" style="padding:4px 8px; font-size:0.75rem;">Tutup</button>
+    </div>
+
+    <header>
+        <div>
+            <h1 id="appTitle">May Finance</h1>
+            <p class="sub" id="appSub">Aplikasi Keuangan & Kontrol Budget Harian</p>
+        </div>
+        <button class="theme-btn" id="themeToggle" onclick="toggleTheme()">Mode Terang</button>
+    </header>
+
+    <div class="grid">
+        <div class="card full">
+            <div class="target-row">
+                <div class="label">Sisa Saldo Operasional & Harian</div>
+                <button class="edit-link" onclick="ubahTarget()">Atur Target Budget</button>
+            </div>
+            <div class="val" id="sisaSaldo">Rp 0</div>
+            <div class="progress-bg"><div class="progress-bar" id="budgetBar" style="width: 100%"></div></div>
+            <div class="item-meta" style="margin-top:6px" id="dailyAllowance">Batas aman harian: Rp 0 / hari</div>
+        </div>
+
+        <div class="card">
+            <div class="label">Tabungan & Investasi</div>
+            <div class="val green" id="totalInvest">Rp 0</div>
+        </div>
+
+        <div class="card">
+            <div class="label">Total Pengeluaran</div>
+            <div class="val red" id="totalKeluar">Rp 0</div>
+        </div>
+
+        <div class="card">
+            <div class="label" id="labelPos1">Pos Konsumsi</div>
+            <div class="val yellow" id="posMakan">Rp 0</div>
+        </div>
+
+        <div class="card">
+            <div class="label" id="labelPos2">Pos Operasional</div>
+            <div class="val blue" id="posOps">Rp 0</div>
+        </div>
+
+        <div class="card full">
+            <div class="target-row">
+                <div class="label">Progress Target Dana Darurat / Aset</div>
+                <span class="item-meta" id="targetGoalText">0% dari Rp 5.000.000</span>
+            </div>
+            <div class="progress-bg"><div class="progress-bar" id="goalBar" style="width: 0%; background: var(--info);"></div></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="label" style="margin-bottom:10px">Catat Transaksi Baru</div>
+        <form id="txForm">
+            <div class="row-2">
+                <select id="tipe" required>
+                    <option value="keluar">Pengeluaran (-)</option>
+                    <option value="masuk">Pemasukan (+)</option>
+                    <option value="invest">Setor Tabungan / Investasi</option>
+                </select>
+                <select id="kategori" required>
+                    <option value="Konsumsi">Konsumsi / Belanja</option>
+                    <option value="Operasional">Operasional / Tagihan</option>
+                    <option value="Gaji / Utama">Pemasukan Utama</option>
+                    <option value="Bisnis / Tambahan">Bisnis / Tambahan</option>
+                    <option value="Investasi">Tabungan / Investasi</option>
+                </select>
+            </div>
+            <input type="text" id="ket" placeholder="Keterangan transaksi (misal: Belanja harian, Gaji)" required>
+            <input type="number" id="nominal" placeholder="Nominal Rp (contoh: 25000)" min="100" required>
+            <button type="submit" class="primary">Simpan Transaksi</button>
+        </form>
+    </div>
+
+    <div class="actions">
+        <button class="secondary" onclick="exportCSV()">Download Laporan (CSV)</button>
+        <button class="secondary" onclick="ubahNamaApp()">Ubah Nama Aplikasi</button>
+    </div>
+
+    <div class="history">
+        <div class="label">Riwayat Transaksi</div>
+        <div id="txList"></div>
+    </div>
+
+    <button class="reset" onclick="resetData()">Reset Data Bulan Baru</button>
+
+<script>
+    if ('serviceWorker' in navigator) {
+        const swCode = `self.addEventListener('fetch', function(event) {});`;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+    }
+
+    if (window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches) {
+        document.getElementById('installBanner').style.display = 'none';
+    }
+
+    const STORAGE_KEY = 'may_finance_app_final';
+    const CONFIG_KEY = 'may_finance_config_final';
+
+    let config = JSON.parse(localStorage.getItem(CONFIG_KEY)) || {
+        title: 'May Finance',
