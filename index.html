@@ -67,7 +67,7 @@
             <h2>Aktivasi May Finance</h2>
             <p>Masukkan <b>Kode Lisensi</b> yang kamu terima setelah pembelian untuk membuka akses aplikasi selamanya.</p>
             <input type="text" id="licenseInput" placeholder="CONTOH: MAY-101" autocomplete="off">
-            <button type="button" id="btnActivate">Aktifkan Sekarang</button>
+            <button type="button" id="btnActivate" onclick="cekLisensi()">Aktifkan Sekarang</button>
             <div class="lock-err" id="lockErr">Kode lisensi tidak valid. Hubungi admin May Finance.</div>
             <div class="lock-note">Lisensi Penggunaan Pribadi (1 Kode = 1 Perangkat). Dilarang menyebarluaskan kode akses tanpa izin.</div>
         </div>
@@ -131,4 +131,3 @@
                     <option value="Operasional">Operasional / Tagihan</option>
                     <option value="Gaji / Utama">Pemasukan Utama</option>
                     <option value="Bisnis / Tambahan">Bisnis / Tambahan</option>
-                    <option value="Investasi">Tabungan / Investasi</option>
