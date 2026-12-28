@@ -37,6 +37,15 @@
         }
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; max-width: 640px; margin-inline: auto; padding-bottom: 40px; transition: background 0.25s, color 0.25s; }
+        #lockScreen { position: fixed; inset: 0; background: #0f172a; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; text-align: center; }
+        .lock-box { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 24px; width: 100%; max-width: 380px; }
+        .lock-icon { width: 56px; height: 56px; background: rgba(16, 185, 129, 0.15); color: #10b981; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; margin: 0 auto 14px auto; }
+        .lock-box h2 { margin: 0 0 6px 0; font-size: 1.3rem; color: #f8fafc; }
+        .lock-box p { margin: 0 0 18px 0; font-size: 0.84rem; color: #94a3b8; line-height: 1.4; }
+        .lock-box input { width: 100%; text-align: center; letter-spacing: 2px; font-weight: 700; text-transform: uppercase; margin-bottom: 12px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; }
+        .lock-box button { width: 100%; background: #10b981; color: #064e3b; font-weight: 700; border: none; cursor: pointer; }
+        .lock-err { color: #ef4444; font-size: 0.8rem; margin-top: 10px; display: none; }
+        .lock-note { font-size: 0.72rem; color: #64748b; margin-top: 16px; }
         header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-top: env(safe-area-inset-top); gap: 8px; }
         h1 { font-size: 1.35rem; margin: 0; }
         p.sub { color: var(--muted); font-size: 0.82rem; margin: 2px 0 0 0; }
@@ -73,6 +82,18 @@
     </style>
 </head>
 <body>
+
+    <div id="lockScreen">
+        <div class="lock-box">
+            <div class="lock-icon">M</div>
+            <h2>Aktivasi May Finance</h2>
+            <p>Masukkan <b>Kode Lisensi</b> yang kamu terima setelah pembelian untuk membuka akses aplikasi selamanya.</p>
+            <input type="text" id="licenseInput" placeholder="CONTOH: MAY-101" autocomplete="off">
+            <button onclick="cekLisensi()">Aktifkan Sekarang</button>
+            <div class="lock-err" id="lockErr">Kode lisensi tidak valid. Hubungi admin May Finance.</div>
+            <div class="lock-note">Lisensi Penggunaan Pribadi (1 Kode = 1 Perangkat). Dilarang menyebarluaskan kode akses tanpa izin.</div>
+        </div>
+    </div>
 
     <div class="install-banner" id="installBanner">
         <span>Pasang di layar HP: klik menu browser lalu pilih <b>Instal Aplikasi / Add to Home Screen</b>.</span>
@@ -134,47 +155,3 @@
                 <select id="tipe" required>
                     <option value="keluar">Pengeluaran (-)</option>
                     <option value="masuk">Pemasukan (+)</option>
-                    <option value="invest">Setor Tabungan / Investasi</option>
-                </select>
-                <select id="kategori" required>
-                    <option value="Konsumsi">Konsumsi / Belanja</option>
-                    <option value="Operasional">Operasional / Tagihan</option>
-                    <option value="Gaji / Utama">Pemasukan Utama</option>
-                    <option value="Bisnis / Tambahan">Bisnis / Tambahan</option>
-                    <option value="Investasi">Tabungan / Investasi</option>
-                </select>
-            </div>
-            <input type="text" id="ket" placeholder="Keterangan transaksi (misal: Belanja harian, Gaji)" required>
-            <input type="number" id="nominal" placeholder="Nominal Rp (contoh: 25000)" min="100" required>
-            <button type="submit" class="primary">Simpan Transaksi</button>
-        </form>
-    </div>
-
-    <div class="actions">
-        <button class="secondary" onclick="exportCSV()">Download Laporan (CSV)</button>
-        <button class="secondary" onclick="ubahNamaApp()">Ubah Nama Aplikasi</button>
-    </div>
-
-    <div class="history">
-        <div class="label">Riwayat Transaksi</div>
-        <div id="txList"></div>
-    </div>
-
-    <button class="reset" onclick="resetData()">Reset Data Bulan Baru</button>
-
-<script>
-    if ('serviceWorker' in navigator) {
-        const swCode = `self.addEventListener('fetch', function(event) {});`;
-        const blob = new Blob([swCode], { type: 'application/javascript' });
-        navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
-    }
-
-    if (window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches) {
-        document.getElementById('installBanner').style.display = 'none';
-    }
-
-    const STORAGE_KEY = 'may_finance_app_final';
-    const CONFIG_KEY = 'may_finance_config_final';
-
-    let config = JSON.parse(localStorage.getItem(CONFIG_KEY)) || {
-        title: 'May Finance',
